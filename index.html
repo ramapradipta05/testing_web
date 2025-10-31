@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>War Ticket Kantor</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; margin-top: 100px; }
+    button { font-size: 20px; padding: 15px 30px; border-radius: 10px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>🎟️ WAR TICKET KANTOR 🎟️</h1>
+  <h2 id="countdown"></h2>
+  <button id="claimBtn" disabled>Klik untuk Rebut Tiket!</button>
+  <p id="result"></p>
+
+  <script>
+    const startTime = new Date("2025-10-31T10:00:00+07:00").getTime();
+    const btn = document.getElementById("claimBtn");
+    const result = document.getElementById("result");
+    const countdown = document.getElementById("countdown");
+
+    const timer = setInterval(() => {
+      const now = new Date().getTime();
+      const diff = startTime - now;
+
+      if (diff <= 0) {
+        clearInterval(timer);
+        countdown.textContent = "🔥 TOMBOL SUDAH AKTIF!";
+        btn.disabled = false;
+      } else {
+        const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const secs = Math.floor((diff % (1000 * 60)) / 1000);
+        countdown.textContent = `Tombol aktif dalam ${mins} menit ${secs} detik`;
+      }
+    }, 1000);
+
+    let clicked = false;
+    btn.addEventListener("click", async () => {
+      if (clicked) return;
+      clicked = true;
+      btn.disabled = true;
+      result.textContent = "⏳ Memproses...";
+      
+      const name = prompt("Masukkan nama kamu:");
+      const res = await fetch("YOUR_GOOGLE_SCRIPT_WEBAPP_URL", {
+        method: "POST",
+        body: JSON.stringify({ name }),
+      });
+      const data = await res.json();
+      result.textContent = data.message;
+    });
+  </script>
+</body>
+</html>
